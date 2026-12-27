@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cherry Diary 2027</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon-192.png"><meta name="theme-color" content="#dbe9c8">
+<meta name="claude:search" content="A cute 2027 diary with a monthly calendar, daily check-in and year-in-pixels grids for mood, anxiety, crying, caffeine, spending in rupees and period flow. Blue gingham and cherry style journal.">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@700&family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--card:#fdeedd;--ink:#8f2432;--pink:#f8c9c4;--line:#dc7f7f;--sky:#8fbbe3;--paper:#fff8e8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--card:#38202a;--ink:#ffd9d3;--pink:#6d3140;--line:#a85b68;--sky:#2c4766;--paper:#1f1a2b}}
+*{box-sizing:border-box}
+body{margin:0;font:500 14px Nunito,sans-serif;color:var(--ink);background-color:var(--paper);background-image:linear-gradient(90deg,color-mix(in srgb,var(--sky) 60%,transparent) 50%,transparent 0),linear-gradient(color-mix(in srgb,var(--sky) 60%,transparent) 50%,transparent 0);background-size:64px 64px}
+main{max-width:460px;margin:auto;padding:12px}
+h1,h2{font-family:Gaegu,cursive;margin:0 0 8px;text-align:center}h1{font-size:34px}h2{font-size:23px}
+section,header{background:var(--card);border:2px solid var(--line);border-radius:20px;padding:12px;margin-bottom:12px}
+button,select,input,textarea{font:inherit;color:inherit;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:7px;width:100%}
+button{cursor:pointer;font-weight:800}.on{background:var(--pink)}
+nav,.row{display:flex;gap:6px;align-items:center}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.cal button{padding:8px 0;border-radius:8px}
+label{display:block;font-weight:800;margin-top:8px}
+.px{display:grid;grid-template-columns:18px repeat(12,1fr);gap:2px;font-size:10px;text-align:center}
+.px i{aspect-ratio:1;border:1px solid var(--line);border-radius:3px}
+.key{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}.key b{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:3px}
+:root[data-c=matcha]{--card:#f6faf0;--ink:#35523a;--pink:#dbe9c8;--line:#93b07f;--sky:#c5d9b4;--paper:#fbfcf5}@media(prefers-color-scheme:dark){:root[data-c=matcha]{--card:#253025;--ink:#dcefd3;--pink:#41573c;--line:#6f8f66;--sky:#2f432f;--paper:#1a211a}}
+:root[data-c=lavender]{--card:#fbf8ff;--ink:#4b3b6b;--pink:#e6dcf7;--line:#a995d0;--sky:#d5c8ee;--paper:#fdfbff}@media(prefers-color-scheme:dark){:root[data-c=lavender]{--card:#2d2739;--ink:#e8defc;--pink:#4c3f68;--line:#8673ad;--sky:#393052;--paper:#1d1926}}
+</style></head><body><main>
+<header><h1>🍒 Cherry Diary 2027 🎀</h1><nav><button data-v="home">Month</button><button data-v="day">Check-in</button><button data-v="year">Pixels</button><button data-v="shelf">Shelf</button></nav><select id="theme" aria-label="Theme" style="margin-top:6px"><option value="matcha">🍵 Matcha cream</option><option value="lavender">💜 Lavender milk</option><option value="cherry">🍒 Cherry gingham</option></select></header>
+<div id="app"></div></main>
+<script>
+const M='January February March April May June July August September October November December'.split(' ');
+const C=['#7fc97f','#f7d85c','#f5a04c','#e5556b','#8e3fa8'];
+const T={rate:['Day rating',['1 star','2 stars','3 stars','4 stars','5 stars'],['#4a5fb0','#8d5a8f','#c2487a','#ee7d9c','#d3123f']],
+anx:['Anxiety',['None','Low','Medium','High','Severe'],['#59b4e8','#8cc63f','#f7d03c','#f5872e','#d1263f']],
+cry:['Crying',['None','Overwhelmed','Tearful','Good cry','Full meltdown'],['#cfe8ee','#6cc7dd','#2ea3b7','#6f8c96','#1f6fc4']],
+caf:['Caffeine',['None','Low (up to 100 mg)','Moderate (101–200 mg)','High (201–400 mg)','Very high (400+ mg)'],['#efe3d3','#dcbc93','#b98a5e','#8a5a3b','#54301f']],
+spend:['Spending (₹)',['No spend','Under ₹200','₹200–499','₹500–1,999','₹2,000+'],C],
+flow:['Period flow',['None','Spotting','Light','Medium','Heavy'],['#e9ddd8','#f7b6c8','#ee7d9c','#d3426b','#8f1440']]};
+let S={days:{},months:{}},v='home',m=0,d='2027-01-01',t='rate';
+try{S=JSON.parse(localStorage.cherry27)||S}catch(e){}
+const now=new Date(),iso=(y,a,b)=>y+'-'+String(a+1).padStart(2,'0')+'-'+String(b).padStart(2,'0');
+if(now.getFullYear()==2027){m=now.getMonth();d=iso(2027,m,now.getDate())}
+const $=s=>document.querySelector(s);
+function save(){try{localStorage.cherry27=JSON.stringify(S)}catch(e){const n=$('#note');if(n)n.textContent='This browser couldn’t save your entry.'}}
+function draw(){
+document.querySelectorAll('[data-v]').forEach(b=>b.className=b.dataset.v==v?'on':'');
+let h='';
+if(v=='home'){
+h=`<section><div class="row"><button data-m="-1" aria-label="Previous month">‹</button><h2 style="flex:3;margin:0">${M[m]}</h2><button data-m="1" aria-label="Next month">›</button></div><div class="cal" style="margin-top:8px">`+[...'SMTWTFS'].map(x=>`<b>${x}</b>`).join('')+'<span></span>'.repeat(new Date(2027,m,1).getDay());
+for(let i=1;i<=new Date(2027,m+1,0).getDate();i++){const k=iso(2027,m,i);h+=`<button data-d="${k}" class="${S.days[k]?'on':''}">${i}</button>`}
+h+='</div></section><section>'+[['goals','Goals this month ♡'],['dates','Important dates ☆'],['notes','Notes ♡']].map(([k,n])=>`<label>${n}<textarea rows="3" data-n="${k}"></textarea></label>`).join('')+'<div id="note"></div></section>';
+}else if(v=='day'){
+const e=S.days[d]||{};
+h=`<section><h2>How was your day?</h2><input type="date" id="date" min="2027-01-01" max="2027-12-31" value="${d}" aria-label="Date">`+Object.entries(T).map(([k,[n,o]])=>`<label>${n}<select data-k="${k}"><option value="">Not logged</option>${o.map((x,i)=>`<option value="${i}" ${e[k]===i?'selected':''}>${x}</option>`).join('')}</select></label>`).join('')+`<p id="note" aria-live="polite">${e.anx>2||e.cry==4?'🫶 That sounds like a heavy day. Try breathing in for 4 and out for 6, a few times, and text someone you trust.':'Saves as you pick ✨'}</p></section>`;
+}else if(v=='shelf'){
+h=`<section><h2>My Shelf 🎬📚</h2><select id="kind" aria-label="Type"><option>Movie</option><option>Book</option></select><label>Title<input id="name"></label><label>Cover pic (optional)<input type="file" id="pic" accept="image/*"></label><p><button id="add">Add to shelf</button></p><div id="note" aria-live="polite"></div></section><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">`+(S.shelf||[]).map((x,i)=>`<section>${x.img?`<img src="${x.img}" alt="" style="width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px">`:`<div style="font-size:56px;text-align:center">${x.kind=='Book'?'📚':'🎬'}</div>`}<b>${x.name.replace(/</g,'&lt;')}</b><div style="display:flex">${[1,2,3,4,5].map(r=>`<button data-s="${i}" data-r="${r}" aria-label="${r} stars" style="border:0;padding:2px">${r<=x.stars?'★':'☆'}</button>`).join('')}</div><button data-x="${i}">Remove</button></section>`).join('')+'</div>';
+}else{
+const[n,o,c]=T[t];
+h=`<section><select id="type" aria-label="Tracker">${Object.entries(T).map(([k,x])=>`<option value="${k}" ${k==t?'selected':''}>${x[0]}</option>`).join('')}</select><h2 style="margin-top:8px">${n}</h2><div class="px"><span></span>`+M.map(x=>`<b>${x[0]}</b>`).join('');
+for(let i=1;i<32;i++){h+=`<span>${i}</span>`;M.forEach((x,a)=>{if(i>new Date(2027,a+1,0).getDate()){h+='<span></span>';return}const q=S.days[iso(2027,a,i)]?.[t];h+=`<i data-d="${iso(2027,a,i)}" title="${i} ${x}"${q>=0?` style="background:${c[q]}"`:''}></i>`})}
+h+='</div><div class="key">'+o.map((x,i)=>`<span><b style="background:${c[i]}"></b>${x}</span>`).join('')+'</div><p>Tap a square to log that day.</p></section>';
+}
+$('#app').innerHTML=h;
+document.querySelectorAll('[data-n]').forEach(a=>a.value=S.months[m]?.[a.dataset.n]||'');
+}
+async function add(){const name=$('#name').value.trim(),kind=$('#kind').value,f=$('#pic').files[0];if(!name){$('#note').textContent='Type a title first.';return}let img='';if(f)try{const p=await createImageBitmap(f),c=document.createElement('canvas');c.width=240;c.height=360;const s=Math.max(240/p.width,360/p.height);c.getContext('2d').drawImage(p,(240-p.width*s)/2,(360-p.height*s)/2,p.width*s,p.height*s);img=c.toDataURL('image/jpeg',.7)}catch(e){$('#note').textContent='That picture didn’t open. Try another one.';return}(S.shelf??=[]).unshift({name,kind,img,stars:0});draw();save()}
+document.onclick=e=>{const b=e.target.closest('[data-v],[data-m],[data-d],[data-s],[data-x],#add');if(!b)return;const x=b.dataset;
+if(b.id=='add')return add();
+if(x.s){S.shelf[x.s].stars=+x.r;draw();return save()}
+if(x.x){if(b.textContent!='Tap again to remove'){b.textContent='Tap again to remove';return}S.shelf.splice(x.x,1);draw();return save()}
+if(x.v)v=x.v;else if(x.m)m=(m+ +x.m+12)%12;else{d=x.d;v='day';scrollTo(0,0)}draw()};
+document.oninput=e=>{const a=e.target;if(a.dataset.n){(S.months[m]??={})[a.dataset.n]=a.value;save()}};
+document.onchange=e=>{const a=e.target;
+if(a.id=='type'){t=a.value;draw()}
+else if(a.id=='date'){if(a.value.startsWith('2027'))d=a.value;draw()}
+else if(a.dataset.k){const x=S.days[d]??={};a.value===''?delete x[a.dataset.k]:x[a.dataset.k]=+a.value;if(!Object.keys(x).length)delete S.days[d];draw();save()}};
+function theme(c){document.documentElement.dataset.c=c;$('#theme').value=c}
+let c='matcha';try{c=localStorage.cherryTheme||c}catch(e){}
+theme(c);$('#theme').addEventListener('change',e=>{theme(e.target.value);try{localStorage.cherryTheme=e.target.value}catch(x){}});
+draw();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+</script></body></html>
